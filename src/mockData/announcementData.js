@@ -1,0 +1,35 @@
+export const announcementMockData = {
+  departments: ['All', 'Academic Affairs', 'Computer Science', 'Facilities & Maintenance', 'Student Welfare', 'Sports'],
+  announcements: [
+    {
+      id: 'anc-1',
+      title: 'Mid-Semester Examination Datesheet Published',
+      department: 'Academic Affairs',
+      priority: 'urgent',
+      pinned: true,
+      date: 'Today, 08:30 AM',
+      author: 'Office of Controller of Examinations',
+      content: 'The mid-semester examinations for all undergraduate and postgraduate programs will commence on August 10, 2026. Hall tickets will be available for digital download next week.',
+    },
+    {
+      id: 'anc-2',
+      title: 'Central Library Extended 24/7 Hours',
+      department: 'Facilities & Maintenance',
+      priority: 'normal',
+      pinned: true,
+      date: 'Yesterday',
+      author: 'Chief Librarian',
+      content: 'In view of upcoming exams, the main reading hall and digital computer lab on Floor 2 will remain open 24 hours a day starting July 28.',
+    },
+    {
+      id: 'anc-3',
+      title: 'Call for Submissions: BIFROST Innovation Tech Expo 2026',
+      department: 'Computer Science',
+      priority: 'normal',
+      pinned: false,
+      date: '2 days ago',
+      author: 'Research & Innovation Cell',
+      content: 'Students are invited to submit their IoT, Robotics, AI, and Web3 project proposals for the annual university exhibition.',
+    },
+  ],
+};

@@ -13,6 +13,7 @@ export const ROUTES = {
   STUDENT: {
     DASHBOARD: '/student/dashboard',
     DIGITAL_TWIN: '/student/digital-twin',
+    MAP: '/student/map',
     NAVIGATION: '/student/navigation',
     AI_ASSISTANT: '/student/ai-assistant',
     BOOKINGS: '/student/bookings',
@@ -28,6 +29,7 @@ export const ROUTES = {
   },
   FACULTY: {
     DASHBOARD: '/faculty/dashboard',
+    MAP: '/faculty/map',
     CLASSES: '/faculty/classes',
     STUDENTS: '/faculty/students',
     RESOURCES: '/faculty/resources',
@@ -41,6 +43,7 @@ export const ROUTES = {
   VISITOR: {
     DASHBOARD: '/visitor/dashboard',
     CAMPUS_MAP: '/visitor/campus-map',
+    MAP: '/visitor/map',
     NAVIGATION: '/visitor/navigation',
     VISITOR_PASS: '/visitor/visitor-pass',
     EVENTS: '/visitor/events',
@@ -50,6 +53,7 @@ export const ROUTES = {
   },
   ADMIN: {
     DASHBOARD: '/admin/dashboard',
+    MAP: '/admin/map',
     ANALYTICS: '/admin/analytics',
     USERS: '/admin/users',
     DEPARTMENTS: '/admin/departments',

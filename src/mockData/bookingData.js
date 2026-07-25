@@ -1,0 +1,48 @@
+export const bookingMockData = {
+  categories: ['All', 'Classroom', 'Lab', 'Seminar Hall', 'Meeting Room', 'Equipment'],
+  resources: [
+    {
+      id: 'res-1',
+      name: 'Smart Study Room 204',
+      building: 'Science Building',
+      category: 'Classroom',
+      capacity: 12,
+      equipment: ['Smart Board', 'Dual AC', 'Wi-Fi 6', 'HDMI Projector'],
+      status: 'Available',
+      image: null,
+      availableSlots: ['09:00 AM - 11:00 AM', '02:00 PM - 04:00 PM', '04:00 PM - 06:00 PM'],
+    },
+    {
+      id: 'res-2',
+      name: 'High-Performance AI Computing Lab B2',
+      building: 'Tech Wing Block C',
+      category: 'Lab',
+      capacity: 30,
+      equipment: ['NVIDIA H100 Workstations', 'Fiber Optic Net', 'AC'],
+      status: 'Reserved',
+      image: null,
+      availableSlots: ['01:00 PM - 03:00 PM', '05:00 PM - 07:00 PM'],
+    },
+    {
+      id: 'res-3',
+      name: 'Main University Auditorium A1',
+      building: 'Admin Block',
+      category: 'Seminar Hall',
+      capacity: 450,
+      equipment: ['Dolby Sound System', 'Stage Lighting', '3D Projector'],
+      status: 'Available',
+      image: null,
+      availableSlots: ['10:00 AM - 01:00 PM', '03:00 PM - 06:00 PM'],
+    },
+  ],
+  myBookings: [
+    {
+      id: 'bkg-881',
+      resourceName: 'Smart Study Room 204',
+      date: '2026-07-25',
+      timeSlot: '02:00 PM - 04:00 PM',
+      purpose: 'Algorithms Group Project Review',
+      status: 'Confirmed',
+    },
+  ],
+};
