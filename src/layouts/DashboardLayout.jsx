@@ -5,14 +5,13 @@ import CollapsibleSidebar from '../components/layout/CollapsibleSidebar';
 import Breadcrumb from '../components/layout/Breadcrumb';
 import CommandPalette from '../components/layout/CommandPalette';
 import FloatingAIButton from '../components/ai/FloatingAIButton';
-import AIAssistantWidget from '../components/ai/AIAssistantWidget';
-import Modal from '../components/feedback/Modal';
+import AIChatWindow from '../components/ai/AIChatWindow';
 import PageTransition from '../components/layout/PageTransition';
 import { ToastProvider } from '../components/feedback/Toast';
 
 export const DashboardLayout = () => {
   const [isCommandOpen, setIsCommandOpen] = useState(false);
-  const [isAIDrawerOpen, setIsAIDrawerOpen] = useState(false);
+  const [isAIChatOpen, setIsAIChatOpen] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
   return (
@@ -43,17 +42,11 @@ export const DashboardLayout = () => {
         {/* Global Command Palette (⌘K) */}
         <CommandPalette isOpen={isCommandOpen} onClose={() => setIsCommandOpen(false)} />
 
-        {/* Floating AI Button */}
-        <FloatingAIButton onClick={() => setIsAIDrawerOpen(true)} />
+        {/* Omnipresent Floating AI Button */}
+        <FloatingAIButton onClick={() => setIsAIChatOpen(true)} />
 
-        {/* AI Assistant Modal/Drawer */}
-        <Modal
-          isOpen={isAIDrawerOpen}
-          onClose={() => setIsAIDrawerOpen(false)}
-          title="BIFROST Intelligence Core"
-        >
-          <AIAssistantWidget className="border-none bg-transparent shadow-none p-0" />
-        </Modal>
+        {/* Omnipresent BIFROST Core AI Assistant Window */}
+        <AIChatWindow isOpen={isAIChatOpen} onClose={() => setIsAIChatOpen(false)} />
       </div>
     </ToastProvider>
   );
