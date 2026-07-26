@@ -4,7 +4,6 @@ import { Sparkles, User, Mail, Lock, Shield, GraduationCap, ArrowRight } from 'l
 import { Card } from '../../components/ui/Card';
 import { Input, PasswordInput } from '../../components/ui/Input';
 import { Button } from '../../components/ui/Button';
-import { Select } from '../../components/ui/Select';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../components/feedback/Toast';
 import { ROUTES } from '../../config/routes';
@@ -16,14 +15,12 @@ export const RegisterPage = () => {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [role, setRole] = useState(ROLES.STUDENT);
-  const [department, setDepartment] = useState('Computer Science');
   const [errors, setErrors] = useState({});
 
   const { register, loading } = useAuth();
   const { addToast } = useToast();
   const navigate = useNavigate();
 
-  // Password Strength Calculation
   const getPasswordStrength = (pwd) => {
     if (!pwd) return { score: 0, label: '', color: 'bg-gray-800' };
     let score = 0;
@@ -56,9 +53,9 @@ export const RegisterPage = () => {
     if (!validate()) return;
 
     try {
-      await register({ name, email, password, role, department });
-      addToast('Registration successful! Redirecting to email verification...', 'success');
-      navigate(ROUTES.PUBLIC.VERIFY_EMAIL);
+      await register({ name, email, password, role });
+      addToast('Account registered successfully! Please sign in.', 'success');
+      navigate(ROUTES.PUBLIC.LOGIN);
     } catch (err) {
       addToast(err.message || 'Registration failed.', 'error');
     }
@@ -72,8 +69,8 @@ export const RegisterPage = () => {
           <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-500 via-indigo-600 to-purple-600 flex items-center justify-center shadow-lg shadow-blue-500/30 mx-auto mb-3">
             <Sparkles className="w-6 h-6 text-white" />
           </div>
-          <h2 className="text-2xl font-black text-white tracking-tight">Join BIFROST Campus</h2>
-          <p className="text-xs text-gray-400 mt-1">Create your Smart Campus Identity Account</p>
+          <h2 className="text-2xl font-black text-white tracking-tight">Create BIFROST Account</h2>
+          <p className="text-xs text-gray-400 mt-1">Register your Smart Campus Account</p>
         </div>
 
         {/* Role Selector Tabs */}
@@ -135,7 +132,6 @@ export const RegisterPage = () => {
             error={errors.password}
           />
 
-          {/* Password Strength Indicator */}
           {password && (
             <div className="space-y-1">
               <div className="flex justify-between text-[11px] font-semibold text-gray-400">

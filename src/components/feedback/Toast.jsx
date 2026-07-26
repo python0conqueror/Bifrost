@@ -53,4 +53,10 @@ export const ToastProvider = ({ children }) => {
   );
 };
 
-export const useToast = () => useContext(ToastContext);
+export const useToast = () => {
+  const context = useContext(ToastContext);
+  if (!context) {
+    return { addToast: (msg, type) => console.log(`[Toast Fallback - ${type || 'info'}]:`, msg) };
+  }
+  return context;
+};

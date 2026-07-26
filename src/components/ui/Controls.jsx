@@ -10,7 +10,7 @@ export const Checkbox = ({ checked, onChange, label, className = '' }) => {
         onClick={() => onChange(!checked)}
         className={`w-5 h-5 rounded-lg border transition-all flex items-center justify-center ${
           checked
-            ? `${theme.accentClass.replace('text-', 'bg-')} border-white/20 text-white shadow-md`
+            ? `${theme.bgClass} border-white/20 text-white shadow-md`
             : 'bg-gray-900 border-white/20 hover:border-white/40'
         }`}
       >
@@ -31,7 +31,7 @@ export const Radio = ({ checked, onChange, label, name, value, className = '' })
           checked ? `border-2 ${theme.borderClass} bg-gray-900` : 'bg-gray-900 border-white/20 hover:border-white/40'
         }`}
       >
-        {checked && <div className={`w-2.5 h-2.5 rounded-full ${theme.accentClass.replace('text-', 'bg-')}`} />}
+        {checked && <div className={`w-2.5 h-2.5 rounded-full ${theme.bgClass}`} />}
       </div>
       {label && <span>{label}</span>}
     </label>
@@ -45,7 +45,7 @@ export const ToggleSwitch = ({ checked, onChange, label, className = '' }) => {
       <div
         onClick={() => onChange(!checked)}
         className={`w-11 h-6 rounded-full transition-colors relative border border-white/10 ${
-          checked ? theme.accentClass.replace('text-', 'bg-') : 'bg-gray-800'
+          checked ? theme.bgClass : 'bg-gray-800'
         }`}
       >
         <div

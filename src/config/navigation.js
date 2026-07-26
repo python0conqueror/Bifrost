@@ -1,5 +1,35 @@
 import { ROUTES } from './routes';
 
+export const NAVBAR_NAV = {
+  student: [
+    { label: 'Home', path: ROUTES.PUBLIC.LANDING },
+    { label: 'Dashboard', path: ROUTES.STUDENT.DASHBOARD },
+    { label: 'Map', path: ROUTES.STUDENT.DIGITAL_TWIN },
+    { label: 'AI', path: ROUTES.STUDENT.AI_ASSISTANT },
+    { label: 'Services', path: ROUTES.STUDENT.BOOKINGS },
+  ],
+  faculty: [
+    { label: 'Home', path: ROUTES.PUBLIC.LANDING },
+    { label: 'Dashboard', path: ROUTES.FACULTY.DASHBOARD },
+    { label: 'Classes', path: ROUTES.FACULTY.CLASSES },
+    { label: 'AI', path: ROUTES.FACULTY.AI_ASSISTANT },
+    { label: 'Research', path: ROUTES.FACULTY.RESOURCES },
+  ],
+  visitor: [
+    { label: 'Home', path: ROUTES.PUBLIC.LANDING },
+    { label: 'Dashboard', path: ROUTES.VISITOR.DASHBOARD },
+    { label: 'Campus', path: ROUTES.VISITOR.CAMPUS_MAP },
+    { label: 'Visitor Pass', path: ROUTES.VISITOR.VISITOR_PASS },
+  ],
+  admin: [
+    { label: 'Home', path: ROUTES.PUBLIC.LANDING },
+    { label: 'Dashboard', path: ROUTES.ADMIN.DASHBOARD },
+    { label: 'Analytics', path: ROUTES.ADMIN.ANALYTICS },
+    { label: 'Users', path: ROUTES.ADMIN.USERS },
+    { label: 'System', path: ROUTES.ADMIN.MAP },
+  ],
+};
+
 export const SIDEBAR_NAV = {
   student: [
     { label: 'Dashboard', path: ROUTES.STUDENT.DASHBOARD, icon: 'LayoutDashboard' },

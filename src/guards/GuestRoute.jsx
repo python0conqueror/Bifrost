@@ -1,8 +1,7 @@
 import React from 'react';
 import { Navigate, Outlet } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { ROUTES } from '../config/routes';
-import { ROLES } from '../theme/roleThemes';
+import { getDashboardRoute } from '../config/routes';
 
 export const GuestRoute = () => {
   const { user, role, loading } = useAuth();
@@ -16,16 +15,7 @@ export const GuestRoute = () => {
   }
 
   if (user) {
-    switch (role) {
-      case ROLES.ADMIN:
-        return <Navigate to={ROUTES.ADMIN.DASHBOARD} replace />;
-      case ROLES.FACULTY:
-        return <Navigate to={ROUTES.FACULTY.DASHBOARD} replace />;
-      case ROLES.VISITOR:
-        return <Navigate to={ROUTES.VISITOR.DASHBOARD} replace />;
-      default:
-        return <Navigate to={ROUTES.STUDENT.DASHBOARD} replace />;
-    }
+    return <Navigate to={getDashboardRoute(role)} replace />;
   }
 
   return <Outlet />;

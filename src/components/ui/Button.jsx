@@ -26,11 +26,11 @@ export const Button = ({
   };
 
   const variants = {
-    primary: `${theme.accentClass.replace('text-', 'bg-')} text-white hover:opacity-90 shadow-lg shadow-black/40 border border-white/10 active:scale-[0.98]`,
+    primary: `${theme.bgClass} text-white hover:opacity-90 shadow-lg shadow-black/40 border border-white/10 active:scale-[0.98]`,
     secondary: 'bg-gray-800/80 text-gray-200 hover:bg-gray-700/80 border border-white/10 active:scale-[0.98]',
     ghost: 'bg-transparent text-gray-300 hover:bg-white/5 hover:text-white',
     danger: 'bg-red-600/80 text-white hover:bg-red-500 border border-red-500/30 shadow-lg shadow-red-900/20 active:scale-[0.98]',
-    outline: `bg-transparent border border-white/20 text-gray-200 hover:${theme.bgClass} hover:border-white/40`,
+    outline: 'bg-transparent border border-white/20 text-gray-200 hover:bg-white/10 hover:border-white/40 active:scale-[0.98]',
   };
 
   return (

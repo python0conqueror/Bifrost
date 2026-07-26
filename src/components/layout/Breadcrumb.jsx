@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ChevronRight, Home } from 'lucide-react';
+import { ROUTES } from '../../config/routes';
 
 export const Breadcrumb = ({ className = '' }) => {
   const location = useLocation();
@@ -8,7 +9,7 @@ export const Breadcrumb = ({ className = '' }) => {
 
   return (
     <nav className={`flex items-center gap-2 text-xs text-gray-400 mb-4 ${className}`}>
-      <Link to="/" className="hover:text-white flex items-center gap-1">
+      <Link to={ROUTES.PUBLIC.LANDING} className="hover:text-white flex items-center gap-1">
         <Home className="w-3.5 h-3.5" />
       </Link>
       {pathnames.map((name, index) => {

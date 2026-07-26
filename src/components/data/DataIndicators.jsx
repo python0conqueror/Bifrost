@@ -17,7 +17,7 @@ export const ProgressBar = ({ value = 0, max = 100, label, subtext, color, class
       <div className="w-full h-2 rounded-full bg-gray-900 border border-white/10 overflow-hidden">
         <div
           className={`h-full rounded-full transition-all duration-500 ${
-            color || theme.accentClass.replace('text-', 'bg-')
+            color || theme.bgClass
           }`}
           style={{ width: `${percentage}%` }}
         />

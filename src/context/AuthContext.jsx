@@ -57,6 +57,12 @@ export const AuthProvider = ({ children }) => {
     setCurrentRole(ROLES.STUDENT);
   };
 
+  const updateUser = (newUserData) => {
+    const updatedUser = { ...user, ...newUserData };
+    setUser(updatedUser);
+    localStorage.setItem(STORAGE_KEYS.USER_DATA, JSON.stringify(updatedUser));
+  };
+
   const switchRole = (newRole) => {
     setRoleState(newRole);
     setCurrentRole(newRole);
@@ -69,7 +75,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, role, login, register, logout, switchRole, loading }}>
+    <AuthContext.Provider value={{ user, role, login, register, logout, switchRole, updateUser, loading }}>
       {children}
     </AuthContext.Provider>
   );

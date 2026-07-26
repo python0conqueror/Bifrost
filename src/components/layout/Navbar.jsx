@@ -6,6 +6,7 @@ import ProfileDropdown from './ProfileDropdown';
 import NotificationPanel from './NotificationPanel';
 import { useAuth } from '../../context/AuthContext';
 import { ROUTES } from '../../config/routes';
+import { NAVBAR_NAV } from '../../config/navigation';
 
 export const Navbar = ({ onOpenCommandPalette, onToggleMobileSidebar }) => {
   const [showNotifications, setShowNotifications] = useState(false);
@@ -21,26 +22,7 @@ export const Navbar = ({ onOpenCommandPalette, onToggleMobileSidebar }) => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const getDashboardPath = () => {
-    switch (role) {
-      case 'admin':
-        return ROUTES.ADMIN.DASHBOARD;
-      case 'faculty':
-        return ROUTES.FACULTY.DASHBOARD;
-      case 'visitor':
-        return ROUTES.VISITOR.DASHBOARD;
-      default:
-        return ROUTES.STUDENT.DASHBOARD;
-    }
-  };
-
-  const navLinks = [
-    { label: 'Home', path: ROUTES.PUBLIC.LANDING },
-    { label: 'Dashboard', path: getDashboardPath() },
-    { label: 'Map', path: role === 'visitor' ? ROUTES.VISITOR.CAMPUS_MAP : ROUTES.STUDENT.DIGITAL_TWIN },
-    { label: 'AI', path: role === 'faculty' ? ROUTES.FACULTY.AI_ASSISTANT : ROUTES.STUDENT.AI_ASSISTANT },
-    { label: 'Services', path: role === 'admin' ? ROUTES.ADMIN.RESOURCES : ROUTES.STUDENT.BOOKINGS },
-  ];
+  const navLinks = NAVBAR_NAV[role] || NAVBAR_NAV.student;
 
   return (
     <header className="h-16 px-4 md:px-6 glass-nav sticky top-0 z-40 flex items-center justify-between">

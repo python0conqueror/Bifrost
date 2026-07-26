@@ -5,49 +5,59 @@ export const ROLES = {
   ADMIN: 'admin',
 };
 
-export const ROLE_THEMES = {
+export const roleThemes = {
   [ROLES.STUDENT]: {
     name: 'Student',
-    primary: '#3B82F6',
-    primaryHover: '#2563EB',
-    accentClass: 'text-blue-500',
-    bgClass: 'bg-blue-500/10',
+    accentColor: '#3B82F6', // Blue
+    accentName: 'blue',
+    bgClass: 'bg-blue-600',
+    textClass: 'text-blue-400',
     borderClass: 'border-blue-500/30',
-    badgeBg: 'bg-blue-500/20 text-blue-400 border-blue-500/30',
+    glowClass: 'shadow-blue-500/20',
+    badgeBg: 'bg-blue-500/10 text-blue-400 border-blue-500/20',
     glowColor: 'rgba(59, 130, 246, 0.3)',
+    accentClass: 'text-blue-400',
     cssVar: '#3B82F6',
   },
   [ROLES.FACULTY]: {
     name: 'Faculty',
-    primary: '#A855F7',
-    primaryHover: '#9333EA',
-    accentClass: 'text-purple-500',
-    bgClass: 'bg-purple-500/10',
+    accentColor: '#A855F7', // Purple
+    accentName: 'purple',
+    bgClass: 'bg-purple-600',
+    textClass: 'text-purple-400',
     borderClass: 'border-purple-500/30',
-    badgeBg: 'bg-purple-500/20 text-purple-400 border-purple-500/30',
+    glowClass: 'shadow-purple-500/20',
+    badgeBg: 'bg-purple-500/10 text-purple-400 border-purple-500/20',
     glowColor: 'rgba(168, 85, 247, 0.3)',
+    accentClass: 'text-purple-400',
     cssVar: '#A855F7',
   },
   [ROLES.VISITOR]: {
     name: 'Visitor',
-    primary: '#F97316',
-    primaryHover: '#EA580C',
-    accentClass: 'text-orange-500',
-    bgClass: 'bg-orange-500/10',
+    accentColor: '#F97316', // Orange
+    accentName: 'orange',
+    bgClass: 'bg-orange-600',
+    textClass: 'text-orange-400',
     borderClass: 'border-orange-500/30',
-    badgeBg: 'bg-orange-500/20 text-orange-400 border-orange-500/30',
+    glowClass: 'shadow-orange-500/20',
+    badgeBg: 'bg-orange-500/10 text-orange-400 border-orange-500/20',
     glowColor: 'rgba(249, 115, 22, 0.3)',
+    accentClass: 'text-orange-400',
     cssVar: '#F97316',
   },
   [ROLES.ADMIN]: {
     name: 'Admin',
-    primary: '#8B5CF6',
-    primaryHover: '#7C3AED',
-    accentClass: 'text-violet-500',
-    bgClass: 'bg-violet-500/10',
-    borderClass: 'border-violet-500/30',
-    badgeBg: 'bg-violet-500/20 text-violet-400 border-violet-500/30',
-    glowColor: 'rgba(139, 92, 246, 0.3)',
-    cssVar: '#8B5CF6',
+    accentColor: '#EF4444', // Red Accent
+    accentName: 'red',
+    bgClass: 'bg-red-600',
+    textClass: 'text-red-400',
+    borderClass: 'border-red-500/30',
+    glowClass: 'shadow-red-500/20',
+    badgeBg: 'bg-red-500/10 text-red-400 border-red-500/20',
+    glowColor: 'rgba(239, 68, 68, 0.3)',
+    accentClass: 'text-red-400',
+    cssVar: '#EF4444',
   },
 };
+
+export const ROLE_THEMES = roleThemes;

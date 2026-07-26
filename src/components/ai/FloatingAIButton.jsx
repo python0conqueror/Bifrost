@@ -1,5 +1,5 @@
 import React from 'react';
-import { Sparkles, HelpCircle } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 
 export const FloatingAIButton = ({ onClick, badgeText = 'Online' }) => {
@@ -18,10 +18,7 @@ export const FloatingAIButton = ({ onClick, badgeText = 'Online' }) => {
       <button
         onClick={onClick}
         aria-label="Open BIFROST AI Assistant"
-        className={`w-12 h-12 rounded-2xl ${theme.accentClass.replace(
-          'text-',
-          'bg-'
-        )} text-white flex items-center justify-center shadow-2xl shadow-blue-500/40 border border-white/20 hover:scale-105 active:scale-95 transition-all relative group`}
+        className={`w-12 h-12 rounded-2xl ${theme.bgClass} text-white flex items-center justify-center shadow-2xl ${theme.glowClass} border border-white/20 hover:scale-105 active:scale-95 transition-all relative group`}
       >
         <Sparkles className="w-5 h-5 animate-pulse" />
         <span className="absolute -top-1 -right-1 w-3 h-3 bg-emerald-400 border-2 border-[#0B0F19] rounded-full" />
