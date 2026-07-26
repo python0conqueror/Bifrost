@@ -1,6 +1,7 @@
 import React from 'react';
 
-export const Tabs = ({ tabs = [], activeTab, onChange, className = '' }) => {
+export const Tabs = ({ tabs = [], activeTab, onChange, onChangeTab, className = '' }) => {
+  const handleChange = onChange || onChangeTab;
   return (
     <div className={`flex items-center gap-1.5 p-1 bg-gray-900/80 border border-white/10 rounded-2xl backdrop-blur-md ${className}`}>
       {tabs.map((tab) => {
@@ -8,7 +9,7 @@ export const Tabs = ({ tabs = [], activeTab, onChange, className = '' }) => {
         return (
           <button
             key={tab.id}
-            onClick={() => onChange(tab.id)}
+            onClick={() => handleChange?.(tab.id)}
             className={`px-4 py-2 text-xs font-semibold rounded-xl transition-all duration-200 flex items-center gap-2 ${
               isActive
                 ? 'bg-white/15 text-white shadow-lg border border-white/20'
