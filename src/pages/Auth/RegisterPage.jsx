@@ -26,11 +26,12 @@ export const RegisterPage = () => {
     let score = 0;
     if (pwd.length >= 8) score += 1;
     if (/[A-Z]/.test(pwd)) score += 1;
+    if (/[a-z]/.test(pwd)) score += 1;
     if (/[0-9]/.test(pwd)) score += 1;
-    if (/[^A-Za-z0-9]/.test(pwd)) score += 1;
+    if (/[\W_]/.test(pwd)) score += 1;
 
-    if (score <= 1) return { score: 25, label: 'Weak', color: 'bg-rose-500' };
-    if (score <= 3) return { score: 65, label: 'Medium', color: 'bg-amber-500' };
+    if (score <= 2) return { score: 25, label: 'Weak', color: 'bg-rose-500' };
+    if (score <= 4) return { score: 65, label: 'Medium', color: 'bg-amber-500' };
     return { score: 100, label: 'Strong', color: 'bg-emerald-500' };
   };
 
@@ -40,10 +41,26 @@ export const RegisterPage = () => {
     const newErrors = {};
     if (!name.trim()) newErrors.name = 'Full name is required';
     if (!email.trim()) newErrors.email = 'University email is required';
-    else if (!/\S+@\S+\.\S+/.test(email)) newErrors.email = 'Enter a valid email';
-    if (!password) newErrors.password = 'Password is required';
-    else if (password.length < 6) newErrors.password = 'Password must be at least 6 characters';
-    if (password !== confirmPassword) newErrors.confirmPassword = 'Passwords do not match';
+    else if (!/\S+@\S+\.\S+/.test(email)) newErrors.email = 'Please provide a valid email address';
+
+    if (!password) {
+      newErrors.password = 'Password is required';
+    } else if (password.length < 8) {
+      newErrors.password = 'Password must be at least 8 characters long';
+    } else if (!/[A-Z]/.test(password)) {
+      newErrors.password = 'Password must contain at least one uppercase letter';
+    } else if (!/[a-z]/.test(password)) {
+      newErrors.password = 'Password must contain at least one lowercase letter';
+    } else if (!/[0-9]/.test(password)) {
+      newErrors.password = 'Password must contain at least one number';
+    } else if (!/[\W_]/.test(password)) {
+      newErrors.password = 'Password must contain at least one special character';
+    }
+
+    if (password !== confirmPassword) {
+      newErrors.confirmPassword = 'Passwords do not match';
+    }
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -53,7 +70,12 @@ export const RegisterPage = () => {
     if (!validate()) return;
 
     try {
-      await register({ name, email, password, role });
+      await register({
+        name: name.trim(),
+        email: email.trim(),
+        password,
+        role: role.toUpperCase(),
+      });
       addToast('Account registered successfully! Please sign in.', 'success');
       navigate(ROUTES.PUBLIC.LOGIN);
     } catch (err) {

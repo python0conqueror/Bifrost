@@ -13,15 +13,41 @@ export const AuthProvider = ({ children }) => {
     const session = authService.getCurrentSession();
     return session ? session.role : ROLES.STUDENT;
   });
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const session = authService.getCurrentSession();
-    if (session) {
-      setUser(session);
-      setRoleState(session.role);
-      setCurrentRole(session.role);
-    }
+    let isMounted = true;
+
+    const initSession = async () => {
+      try {
+        const restoredUser = await authService.restoreSession();
+        if (isMounted) {
+          if (restoredUser) {
+            setUser(restoredUser);
+            setRoleState(restoredUser.role);
+            setCurrentRole(restoredUser.role);
+          } else {
+            setUser(null);
+            setRoleState(ROLES.STUDENT);
+            setCurrentRole(ROLES.STUDENT);
+          }
+        }
+      } catch (err) {
+        if (isMounted) {
+          setUser(null);
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    initSession();
+
+    return () => {
+      isMounted = false;
+    };
   }, [setCurrentRole]);
 
   const login = async (credentials) => {
@@ -50,11 +76,16 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const logout = () => {
-    authService.logout();
-    setUser(null);
-    setRoleState(ROLES.STUDENT);
-    setCurrentRole(ROLES.STUDENT);
+  const logout = async () => {
+    setLoading(true);
+    try {
+      await authService.logout();
+    } finally {
+      setUser(null);
+      setRoleState(ROLES.STUDENT);
+      setCurrentRole(ROLES.STUDENT);
+      setLoading(false);
+    }
   };
 
   const updateUser = (newUserData) => {

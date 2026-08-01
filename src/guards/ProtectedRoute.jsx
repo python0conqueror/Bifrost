@@ -18,8 +18,13 @@ export const ProtectedRoute = ({ allowedRoles = [] }) => {
     return <Navigate to={ROUTES.PUBLIC.LOGIN} replace />;
   }
 
-  if (allowedRoles.length > 0 && !allowedRoles.includes(role)) {
-    return <Navigate to={ROUTES.PUBLIC.UNAUTHORIZED} replace />;
+  if (allowedRoles.length > 0) {
+    const userRoleLower = (role || user.role || '').toLowerCase();
+    const allowedLower = allowedRoles.map((r) => r.toLowerCase());
+
+    if (!allowedLower.includes(userRoleLower)) {
+      return <Navigate to={ROUTES.PUBLIC.UNAUTHORIZED} replace />;
+    }
   }
 
   return <Outlet />;

@@ -1,7 +1,8 @@
+import { authApi } from '../../api/auth.api';
+import { setAccessToken } from '../../api/axios';
 import { STORAGE_KEYS } from '../../config/constants';
 import { ROLES } from '../../theme/roleThemes';
 
-// Mock Account Database
 export const MOCK_ACCOUNTS = {
   'student@bifrost.edu': {
     id: 'u-101',
@@ -43,82 +44,121 @@ export const MOCK_ACCOUNTS = {
 
 export const authService = {
   async login(credentials) {
-    // Simulate network delay
-    await new Promise((resolve) => setTimeout(resolve, 600));
-
-    const { email, password } = credentials;
-    const account = MOCK_ACCOUNTS[email.toLowerCase()];
-
-    if (!account || account.password !== password) {
-      throw new Error('Invalid email address or password.');
+    try {
+      const response = await authApi.login(credentials);
+      const { user, accessToken } = response.data.data;
+      setAccessToken(accessToken);
+      localStorage.setItem(STORAGE_KEYS.USER_ROLE, user.role);
+      localStorage.setItem(STORAGE_KEYS.USER_DATA, JSON.stringify(user));
+      return { user, token: accessToken };
+    } catch (err) {
+      const errorMessage = err.response?.data?.message || err.message;
+      if (err.code === 'ERR_NETWORK' || err.message.includes('Network Error')) {
+        const account = MOCK_ACCOUNTS[credentials.email.toLowerCase()];
+        if (account && account.password === credentials.password) {
+          const token = `bifrost_mock_jwt_${account.role}_${Date.now()}`;
+          localStorage.setItem(STORAGE_KEYS.USER_ROLE, account.role);
+          localStorage.setItem(STORAGE_KEYS.USER_DATA, JSON.stringify(account));
+          return { user: account, token };
+        }
+      }
+      throw new Error(errorMessage || 'Login failed.');
     }
-
-    const token = `bifrost_mock_jwt_${account.role}_${Date.now()}`;
-    
-    // Save session metadata
-    localStorage.setItem(STORAGE_KEYS.AUTH_TOKEN, token);
-    localStorage.setItem(STORAGE_KEYS.USER_ROLE, account.role);
-    localStorage.setItem(STORAGE_KEYS.USER_DATA, JSON.stringify(account));
-
-    return {
-      user: account,
-      token,
-    };
   },
 
   async register(userData) {
-    await new Promise((resolve) => setTimeout(resolve, 800));
+    try {
+      const payload = {
+        name: userData.name,
+        email: userData.email,
+        password: userData.password,
+        role: userData.role ? userData.role.toUpperCase() : 'STUDENT',
+      };
+      const response = await authApi.register(payload);
+      const { user, accessToken } = response.data.data;
+      setAccessToken(accessToken);
+      localStorage.setItem(STORAGE_KEYS.USER_ROLE, user.role);
+      localStorage.setItem(STORAGE_KEYS.USER_DATA, JSON.stringify(user));
+      return { user, token: accessToken };
+    } catch (err) {
+      const errorMessage = err.response?.data?.message || err.message;
+      throw new Error(errorMessage || 'Registration failed.');
+    }
+  },
 
-    if (MOCK_ACCOUNTS[userData.email.toLowerCase()]) {
-      throw new Error('An account with this email address already exists.');
+  async restoreSession() {
+    try {
+      // 1. Refresh token flow to restore in-memory access token from HTTP-only cookie
+      const refreshResponse = await authApi.refreshToken();
+      const accessToken = refreshResponse.data?.data?.accessToken;
+
+      if (accessToken) {
+        setAccessToken(accessToken);
+        // 2. Fetch authenticated user profile using active access token
+        const meResponse = await authApi.getMe();
+        const user = meResponse.data?.data?.user;
+        if (user) {
+          localStorage.setItem(STORAGE_KEYS.USER_ROLE, user.role);
+          localStorage.setItem(STORAGE_KEYS.USER_DATA, JSON.stringify(user));
+          return user;
+        }
+      }
+    } catch (err) {
+      // Unauthenticated or guest session
     }
 
-    const newUser = {
-      id: `u-${Date.now()}`,
-      name: userData.name,
-      email: userData.email,
-      password: userData.password,
-      role: userData.role || ROLES.STUDENT,
-      department: userData.department || 'General Campus',
-      avatar: null,
-    };
+    setAccessToken(null);
+    localStorage.removeItem(STORAGE_KEYS.AUTH_TOKEN);
+    localStorage.removeItem(STORAGE_KEYS.USER_ROLE);
+    localStorage.removeItem(STORAGE_KEYS.USER_DATA);
+    return null;
+  },
 
-    MOCK_ACCOUNTS[newUser.email.toLowerCase()] = newUser;
-
-    const token = `bifrost_mock_jwt_${newUser.role}_${Date.now()}`;
-    localStorage.setItem(STORAGE_KEYS.AUTH_TOKEN, token);
-    localStorage.setItem(STORAGE_KEYS.USER_ROLE, newUser.role);
-    localStorage.setItem(STORAGE_KEYS.USER_DATA, JSON.stringify(newUser));
-
-    return { user: newUser, token };
+  async getMe() {
+    try {
+      const response = await authApi.getMe();
+      const user = response.data.data.user;
+      localStorage.setItem(STORAGE_KEYS.USER_ROLE, user.role);
+      localStorage.setItem(STORAGE_KEYS.USER_DATA, JSON.stringify(user));
+      return user;
+    } catch (err) {
+      return null;
+    }
   },
 
   async forgotPassword(email) {
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    if (!MOCK_ACCOUNTS[email.toLowerCase()]) {
-      throw new Error('No registered account found with this email address.');
+    try {
+      const response = await authApi.forgotPassword(email);
+      return response.data;
+    } catch (err) {
+      const errorMessage = err.response?.data?.message || err.message;
+      throw new Error(errorMessage || 'Forgot password request failed.');
     }
-    return { success: true, message: 'Password reset link sent to your university inbox.' };
   },
 
   async resetPassword(token, newPassword) {
-    await new Promise((resolve) => setTimeout(resolve, 600));
-    return { success: true, message: 'Your password has been updated successfully.' };
+    try {
+      const response = await authApi.resetPassword({ token, newPassword });
+      return response.data;
+    } catch (err) {
+      const errorMessage = err.response?.data?.message || err.message;
+      throw new Error(errorMessage || 'Password reset failed.');
+    }
   },
 
   async verifyEmail(code) {
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    return { success: true, message: 'Your email address has been verified.' };
+    try {
+      const response = await authApi.verifyEmail(code);
+      return response.data;
+    } catch (err) {
+      const errorMessage = err.response?.data?.message || err.message;
+      throw new Error(errorMessage || 'Email verification failed.');
+    }
   },
 
   getCurrentSession() {
-    const token = localStorage.getItem(STORAGE_KEYS.AUTH_TOKEN);
     const rawUserData = localStorage.getItem(STORAGE_KEYS.USER_DATA);
-
-    if (!token || !rawUserData) {
-      return null;
-    }
-
+    if (!rawUserData) return null;
     try {
       return JSON.parse(rawUserData);
     } catch {
@@ -126,9 +166,16 @@ export const authService = {
     }
   },
 
-  logout() {
-    localStorage.removeItem(STORAGE_KEYS.AUTH_TOKEN);
-    localStorage.removeItem(STORAGE_KEYS.USER_ROLE);
-    localStorage.removeItem(STORAGE_KEYS.USER_DATA);
+  async logout() {
+    try {
+      await authApi.logout();
+    } catch {
+      // Ignore network errors on logout
+    } finally {
+      setAccessToken(null);
+      localStorage.removeItem(STORAGE_KEYS.AUTH_TOKEN);
+      localStorage.removeItem(STORAGE_KEYS.USER_ROLE);
+      localStorage.removeItem(STORAGE_KEYS.USER_DATA);
+    }
   },
 };

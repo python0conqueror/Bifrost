@@ -51,7 +51,7 @@ export const ROUTES = {
     PARKING: '/visitor/parking',
     CAMPUS_GUIDE: '/visitor/campus-guide',
     PROFILE: '/visitor/profile',
-    SETTINGS: '/visitor/profile', // Visitors use profile view
+    SETTINGS: '/visitor/profile',
   },
   ADMIN: {
     DASHBOARD: '/admin/dashboard',
@@ -72,61 +72,74 @@ export const ROUTES = {
 };
 
 export const getDashboardRoute = (role) => {
-  switch (role) {
+  const r = (role || '').toLowerCase();
+  switch (r) {
     case 'admin':
       return ROUTES.ADMIN.DASHBOARD;
     case 'faculty':
       return ROUTES.FACULTY.DASHBOARD;
     case 'visitor':
       return ROUTES.VISITOR.DASHBOARD;
-    default:
+    case 'student':
       return ROUTES.STUDENT.DASHBOARD;
+    default:
+      return ROUTES.PUBLIC.LANDING;
   }
 };
 
 export const getProfileRoute = (role) => {
-  switch (role) {
+  const r = (role || '').toLowerCase();
+  switch (r) {
     case 'admin':
       return ROUTES.ADMIN.SETTINGS;
     case 'faculty':
       return ROUTES.FACULTY.PROFILE;
     case 'visitor':
       return ROUTES.VISITOR.PROFILE;
-    default:
+    case 'student':
       return ROUTES.STUDENT.PROFILE;
+    default:
+      return ROUTES.PUBLIC.LANDING;
   }
 };
 
 export const getSettingsRoute = (role) => {
-  switch (role) {
+  const r = (role || '').toLowerCase();
+  switch (r) {
     case 'admin':
       return ROUTES.ADMIN.SETTINGS;
     case 'faculty':
       return ROUTES.FACULTY.SETTINGS;
     case 'visitor':
       return ROUTES.VISITOR.PROFILE;
-    default:
+    case 'student':
       return ROUTES.STUDENT.SETTINGS;
+    default:
+      return ROUTES.PUBLIC.LANDING;
   }
 };
 
 export const getMapRoute = (role) => {
-  switch (role) {
+  const r = (role || '').toLowerCase();
+  switch (r) {
     case 'visitor':
       return ROUTES.VISITOR.CAMPUS_MAP;
     case 'faculty':
       return ROUTES.FACULTY.MAP;
     case 'admin':
       return ROUTES.ADMIN.MAP;
+    case 'student':
     default:
       return ROUTES.STUDENT.DIGITAL_TWIN;
   }
 };
 
 export const getAIAssistantRoute = (role) => {
-  switch (role) {
+  const r = (role || '').toLowerCase();
+  switch (r) {
     case 'faculty':
       return ROUTES.FACULTY.AI_ASSISTANT;
+    case 'student':
     default:
       return ROUTES.STUDENT.AI_ASSISTANT;
   }
