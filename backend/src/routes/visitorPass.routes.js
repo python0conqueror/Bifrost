@@ -1,10 +1,22 @@
 import { Router } from 'express';
-import { ApiResponse } from '../utils/ApiResponse.js';
+import {
+  getVisitorPassesController,
+  getVisitorPassByIdController,
+  createVisitorPassController,
+  updatePassStatusController,
+  deleteVisitorPassController,
+} from '../controllers/visitorPass.controller.js';
+import { authenticate } from '../middleware/authenticate.js';
+import { adminOnly } from '../middleware/adminOnly.js';
 
 const router = Router();
 
-router.get('/', (req, res) => {
-  res.status(200).json(new ApiResponse(200, null, 'Visitor Pass route initialized.'));
-});
+router.use(authenticate);
+
+router.get('/', getVisitorPassesController);
+router.get('/:id', getVisitorPassByIdController);
+router.post('/', createVisitorPassController);
+router.put('/:id', adminOnly, updatePassStatusController);
+router.delete('/:id', adminOnly, deleteVisitorPassController);
 
 export default router;

@@ -1,10 +1,9 @@
 import { Router } from 'express';
-import { ApiResponse } from '../utils/ApiResponse.js';
+import { postAIChatController } from '../controllers/ai.controller.js';
+import { authenticate } from '../middleware/authenticate.js';
 
 const router = Router();
 
-router.get('/', (req, res) => {
-  res.status(200).json(new ApiResponse(200, null, 'AI route initialized.'));
-});
+router.post('/chat', authenticate, postAIChatController);
 
 export default router;

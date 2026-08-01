@@ -1,10 +1,18 @@
 import { Router } from 'express';
-import { ApiResponse } from '../utils/ApiResponse.js';
+import {
+  getAdminDashboardController,
+  getAdminStatisticsController,
+  getAdminRecentUsersController,
+} from '../controllers/admin.controller.js';
+import { authenticate } from '../middleware/authenticate.js';
+import { adminOnly } from '../middleware/adminOnly.js';
 
 const router = Router();
 
-router.get('/', (req, res) => {
-  res.status(200).json(new ApiResponse(200, null, 'Admin route initialized.'));
-});
+router.use(authenticate, adminOnly);
+
+router.get('/dashboard', getAdminDashboardController);
+router.get('/statistics', getAdminStatisticsController);
+router.get('/recent-users', getAdminRecentUsersController);
 
 export default router;

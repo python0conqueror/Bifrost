@@ -1,10 +1,21 @@
 import { Router } from 'express';
-import { ApiResponse } from '../utils/ApiResponse.js';
+import {
+  getRoomsController,
+  getRoomByIdController,
+  createRoomController,
+  updateRoomController,
+  deleteRoomController,
+} from '../controllers/rooms.controller.js';
+import { authenticate } from '../middleware/authenticate.js';
+import { adminOnly } from '../middleware/adminOnly.js';
 
 const router = Router();
 
-router.get('/', (req, res) => {
-  res.status(200).json(new ApiResponse(200, null, 'Rooms route initialized.'));
-});
+router.get('/', getRoomsController);
+router.get('/:id', getRoomByIdController);
+
+router.post('/', authenticate, adminOnly, createRoomController);
+router.put('/:id', authenticate, adminOnly, updateRoomController);
+router.delete('/:id', authenticate, adminOnly, deleteRoomController);
 
 export default router;

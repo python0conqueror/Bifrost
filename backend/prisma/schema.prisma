@@ -72,6 +72,7 @@ model User {
   department    String?
   avatar        String?
   phone         String?
+  isActive      Boolean   @default(true)
   emailVerified Boolean   @default(false)
   lastLogin     DateTime?
   createdAt     DateTime  @default(now())
@@ -84,8 +85,8 @@ model User {
 
   // Shared Campus Module Relations
   notifications          Notification[]
-  complaints             Complaint[]      @relation("ComplaintAuthor")
-  assignedComplaints     Complaint[]      @relation("ComplaintAssignee")
+  complaints             Complaint[]         @relation("ComplaintAuthor")
+  assignedComplaints     Complaint[]         @relation("ComplaintAssignee")
   bookings               Booking[]
   aiConversations        AIConversation[]
   createdEvents          Event[]

@@ -25,7 +25,20 @@ export const initSocket = (server) => {
 
 export const getIO = () => {
   if (!io) {
-    throw new Error('Socket.io has not been initialized!');
+    console.warn('[Socket.IO Warning] Attempted to access socket before initialization.');
+    return null;
   }
   return io;
+};
+
+export const emitSocketEvent = (eventName, data) => {
+  try {
+    const socketServer = getIO();
+    if (socketServer) {
+      socketServer.emit(eventName, data);
+      console.log(`[Socket.IO Emitter] Event '${eventName}' broadcasted.`);
+    }
+  } catch (err) {
+    console.error(`[Socket.IO Emitter Error]:`, err.message);
+  }
 };

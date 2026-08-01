@@ -1,10 +1,22 @@
 import { Router } from 'express';
-import { ApiResponse } from '../utils/ApiResponse.js';
+import {
+  getBookingsController,
+  getBookingByIdController,
+  createBookingController,
+  updateBookingStatusController,
+  deleteBookingController,
+} from '../controllers/bookings.controller.js';
+import { authenticate } from '../middleware/authenticate.js';
+import { adminOnly } from '../middleware/adminOnly.js';
 
 const router = Router();
 
-router.get('/', (req, res) => {
-  res.status(200).json(new ApiResponse(200, null, 'Bookings route initialized.'));
-});
+router.use(authenticate);
+
+router.get('/', getBookingsController);
+router.get('/:id', getBookingByIdController);
+router.post('/', createBookingController);
+router.put('/:id', updateBookingStatusController);
+router.delete('/:id', deleteBookingController);
 
 export default router;
