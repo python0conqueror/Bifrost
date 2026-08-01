@@ -1,4 +1,5 @@
 import React from 'react';
+import { Loader2 } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 
 export const Button = ({
@@ -9,6 +10,7 @@ export const Button = ({
   iconPosition = 'left',
   fullWidth = false,
   disabled = false,
+  loading = false,
   className = '',
   onClick,
   ...props
@@ -16,7 +18,7 @@ export const Button = ({
   const { theme } = useTheme();
 
   const baseStyles =
-    'inline-flex items-center justify-center font-medium rounded-xl transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-[#0B0F19] disabled:opacity-50 disabled:cursor-not-allowed select-none';
+    'inline-flex items-center justify-center font-medium rounded-xl transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500/50 focus:ring-offset-[#0B0F19] disabled:opacity-50 disabled:cursor-not-allowed select-none active:scale-[0.98] cursor-pointer';
 
   const sizes = {
     sm: 'px-3 py-1.5 text-xs gap-1.5',
@@ -26,23 +28,29 @@ export const Button = ({
   };
 
   const variants = {
-    primary: `${theme.bgClass} text-white hover:opacity-90 shadow-lg shadow-black/40 border border-white/10 active:scale-[0.98]`,
-    secondary: 'bg-gray-800/80 text-gray-200 hover:bg-gray-700/80 border border-white/10 active:scale-[0.98]',
-    ghost: 'bg-transparent text-gray-300 hover:bg-white/5 hover:text-white',
-    danger: 'bg-red-600/80 text-white hover:bg-red-500 border border-red-500/30 shadow-lg shadow-red-900/20 active:scale-[0.98]',
-    outline: 'bg-transparent border border-white/20 text-gray-200 hover:bg-white/10 hover:border-white/40 active:scale-[0.98]',
+    primary: `${theme.bgClass} text-white hover:opacity-90 shadow-lg shadow-black/40 border border-white/10 hover:border-white/25`,
+    secondary: 'bg-gray-800/80 text-gray-200 hover:bg-gray-700/90 border border-white/10 hover:border-white/20',
+    ghost: 'bg-transparent text-gray-300 hover:bg-white/10 hover:text-white',
+    danger: 'bg-rose-600/80 text-white hover:bg-rose-500 border border-rose-500/30 shadow-lg shadow-rose-900/20',
+    outline: 'bg-transparent border border-white/20 text-gray-200 hover:bg-white/10 hover:border-white/40',
   };
+
+  const isDisabled = disabled || loading;
 
   return (
     <button
       className={`${baseStyles} ${sizes[size]} ${variants[variant]} ${fullWidth ? 'w-full' : ''} ${className}`}
-      disabled={disabled}
+      disabled={isDisabled}
       onClick={onClick}
       {...props}
     >
-      {Icon && iconPosition === 'left' && <Icon className="w-4 h-4 shrink-0" />}
+      {loading ? (
+        <Loader2 className="w-4 h-4 shrink-0 animate-spin" />
+      ) : (
+        Icon && iconPosition === 'left' && <Icon className="w-4 h-4 shrink-0" />
+      )}
       {children}
-      {Icon && iconPosition === 'right' && <Icon className="w-4 h-4 shrink-0" />}
+      {!loading && Icon && iconPosition === 'right' && <Icon className="w-4 h-4 shrink-0" />}
     </button>
   );
 };

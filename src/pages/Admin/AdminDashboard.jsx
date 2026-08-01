@@ -4,17 +4,17 @@ import { motion } from 'framer-motion';
 import {
   ShieldAlert,
   Users,
-  Building,
   Activity,
   AlertTriangle,
   Zap,
   BarChart3,
   Lock,
   Sparkles,
-  CheckCircle2,
   MoreVertical,
-  Layers,
-  ArrowUpRight,
+  CheckCircle2,
+  XCircle,
+  Eye,
+  Ticket,
 } from 'lucide-react';
 import { Card, StatCard } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
@@ -22,21 +22,41 @@ import { Badge } from '../../components/ui/Badge';
 import { Table, TableRow, TableCell } from '../../components/data/Table';
 import { ProgressBar } from '../../components/data/DataIndicators';
 import { LineChart } from '../../components/charts/Charts';
+import { Modal } from '../../components/feedback/Modal';
 import AIAssistantWidget from '../../components/ai/AIAssistantWidget';
 import { adminService } from '../../services/dashboard/dashboardServices';
+import { visitorPassService } from '../../services/visitorPassService';
 import { useToast } from '../../components/feedback/Toast';
 import { ROUTES } from '../../config/routes';
 
 export const AdminDashboard = () => {
   const [data, setData] = useState(null);
+  const [visitorPasses, setVisitorPasses] = useState([]);
+  const [selectedPassDetails, setSelectedPassDetails] = useState(null);
+
   const navigate = useNavigate();
   const { addToast } = useToast();
 
   useEffect(() => {
     adminService.getDashboardData().then(setData);
+    visitorPassService.getPasses().then(setVisitorPasses);
   }, []);
 
   if (!data) return null;
+
+  const handleApprovePass = (passId) => {
+    setVisitorPasses((prev) =>
+      prev.map((p) => (p.id === passId ? { ...p, status: 'Approved' } : p))
+    );
+    addToast(`Visitor Gate Pass #${passId} APPROVED. QR Access Enabled.`, 'success');
+  };
+
+  const handleRejectPass = (passId) => {
+    setVisitorPasses((prev) =>
+      prev.map((p) => (p.id === passId ? { ...p, status: 'Rejected' } : p))
+    );
+    addToast(`Visitor Gate Pass #${passId} REJECTED.`, 'error');
+  };
 
   return (
     <div className="space-y-6">
@@ -71,7 +91,7 @@ export const AdminDashboard = () => {
         </Card>
       </motion.div>
 
-      {/* 2. Stat Cards Grid (4 Primary Stat Cards) */}
+      {/* 2. Stat Cards Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {data.stats.map((st, i) => (
           <StatCard
@@ -87,7 +107,7 @@ export const AdminDashboard = () => {
         ))}
       </div>
 
-      {/* 3. AI Optimization Suggestion Banner (Matching screen reference) */}
+      {/* 3. AI Optimization Suggestion Banner */}
       <Card className="border-blue-500/30 bg-blue-950/20 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="p-2.5 rounded-2xl bg-blue-500/20 text-blue-400 border border-blue-500/30">
@@ -107,11 +127,67 @@ export const AdminDashboard = () => {
         </Button>
       </Card>
 
-      {/* 4. Main Admin Grid */}
+      {/* 4. Visitor Pass Approval Queue Section (PART 6 Requirement) */}
+      <Card space-y-4 className="border-orange-500/30 bg-orange-950/10">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Ticket className="w-5 h-5 text-orange-400" />
+            <h3 className="text-base font-bold text-white">Visitor Gate Pass Approval Queue</h3>
+          </div>
+          <Badge variant="orange">{visitorPasses.filter((p) => p.status === 'PENDING ADMIN APPROVAL' || p.status === 'Pending Approval').length} Pending Review</Badge>
+        </div>
+
+        <Table headers={['Request ID', 'Guest Name', 'Organization', 'Gate Checkpoint', 'Status', 'Actions']}>
+          {visitorPasses.map((pass) => (
+            <TableRow key={pass.id}>
+              <TableCell className="font-mono text-orange-400 font-bold">{pass.id}</TableCell>
+              <TableCell className="font-bold text-white">{pass.guestName}</TableCell>
+              <TableCell className="text-xs text-gray-300">{pass.organization || 'Guest'}</TableCell>
+              <TableCell className="text-xs text-gray-300">{pass.gate}</TableCell>
+              <TableCell>
+                <Badge variant={pass.status === 'Approved' ? 'success' : pass.status === 'Rejected' ? 'danger' : 'amber'}>
+                  {pass.status}
+                </Badge>
+              </TableCell>
+              <TableCell className="text-right">
+                <div className="flex items-center justify-end gap-2">
+                  <button
+                    onClick={() => setSelectedPassDetails(pass)}
+                    title="View Request Details"
+                    className="p-1.5 rounded-lg border border-white/10 hover:bg-white/10 text-gray-300"
+                  >
+                    <Eye className="w-3.5 h-3.5" />
+                  </button>
+                  {pass.status !== 'Approved' && (
+                    <button
+                      onClick={() => handleApprovePass(pass.id)}
+                      title="Approve Gate Pass"
+                      className="p-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400"
+                    >
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                  {pass.status !== 'Rejected' && (
+                    <button
+                      onClick={() => handleRejectPass(pass.id)}
+                      title="Reject Gate Pass"
+                      className="p-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400"
+                    >
+                      <XCircle className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+              </TableCell>
+            </TableRow>
+          ))}
+        </Table>
+      </Card>
+
+      {/* 5. Main Admin Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left 8 Cols: User Management Table & Telemetry Chart */}
+        {/* Left 8 Cols */}
         <div className="lg:col-span-8 space-y-6">
-          {/* User Management Table (Matching Screen 4) */}
+          {/* User Management Table */}
           <Card space-y-4>
             <div className="flex items-center justify-between">
               <div>
@@ -150,13 +226,15 @@ export const AdminDashboard = () => {
             </Table>
           </Card>
 
-          {/* Campus Footfall Telemetry Chart */}
+          {/* Campus Telemetry Chart */}
           <Card space-y-3>
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold text-white flex items-center gap-2">
                 <BarChart3 className="w-4 h-4 text-purple-400" /> Campus Load & Footfall Telemetry
               </h3>
-              <Badge variant="purple">Live Data</Badge>
+              <Button size="sm" variant="secondary" onClick={() => navigate(ROUTES.ADMIN.ANALYTICS)}>
+                Open Telemetry
+              </Button>
             </div>
 
             <LineChart
@@ -168,11 +246,11 @@ export const AdminDashboard = () => {
           </Card>
         </div>
 
-        {/* Right 4 Cols: Maintenance Queue & RBAC Permissions */}
+        {/* Right 4 Cols */}
         <div className="lg:col-span-4 space-y-6">
           <AIAssistantWidget />
 
-          {/* Maintenance Queue Card (Matching Screen 5) */}
+          {/* Maintenance Queue Card */}
           <Card space-y-3>
             <div className="flex items-center justify-between border-b border-white/10 pb-3">
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
@@ -226,6 +304,27 @@ export const AdminDashboard = () => {
           </Card>
         </div>
       </div>
+
+      {/* Visitor Pass Details Modal */}
+      {selectedPassDetails && (
+        <Modal
+          isOpen={Boolean(selectedPassDetails)}
+          onClose={() => setSelectedPassDetails(null)}
+          title={`Visitor Gate Pass Details (${selectedPassDetails.id})`}
+          footer={<Button onClick={() => setSelectedPassDetails(null)}>Close</Button>}
+        >
+          <div className="space-y-3 text-xs text-gray-300">
+            <p><strong className="text-white">Visitor Name:</strong> {selectedPassDetails.guestName}</p>
+            <p><strong className="text-white">Organization:</strong> {selectedPassDetails.organization || 'Guest'}</p>
+            <p><strong className="text-white">Gate Checkpoint:</strong> {selectedPassDetails.gate}</p>
+            <p><strong className="text-white">Purpose of Visit:</strong> {selectedPassDetails.purpose}</p>
+            <p><strong className="text-white">Current Status:</strong> <span className="text-orange-400 font-bold">{selectedPassDetails.status}</span></p>
+            {selectedPassDetails.submittedAt && (
+              <p><strong className="text-white">Submission Time:</strong> {selectedPassDetails.submittedAt}</p>
+            )}
+          </div>
+        </Modal>
+      )}
     </div>
   );
 };

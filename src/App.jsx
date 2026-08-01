@@ -29,6 +29,9 @@ const StudentDashboard = lazy(() => import('./pages/Student/StudentDashboard'));
 const FacultyDashboard = lazy(() => import('./pages/Faculty/FacultyDashboard'));
 const VisitorDashboard = lazy(() => import('./pages/Visitor/VisitorDashboard'));
 const AdminDashboard = lazy(() => import('./pages/Admin/AdminDashboard'));
+const AdminAnalyticsPage = lazy(() => import('./pages/Admin/AdminAnalyticsPage'));
+const AdminUsersPage = lazy(() => import('./pages/Admin/AdminUsersPage'));
+const AdminResourcesPage = lazy(() => import('./pages/Admin/AdminResourcesPage'));
 const DigitalTwinPage = lazy(() => import('./pages/DigitalTwin/DigitalTwinPage'));
 
 // Dedicated Navigation & AI Assistant Workspaces
@@ -143,11 +146,11 @@ export function App() {
                   <Route element={<AdminLayout />}>
                     <Route path={ROUTES.ADMIN.DASHBOARD} element={<AdminDashboard />} />
                     <Route path={ROUTES.ADMIN.MAP} element={<DigitalTwinPage />} />
-                    <Route path={ROUTES.ADMIN.ANALYTICS} element={<AdminDashboard />} />
-                    <Route path={ROUTES.ADMIN.USERS} element={<AdminDashboard />} />
+                    <Route path={ROUTES.ADMIN.ANALYTICS} element={<AdminAnalyticsPage />} />
+                    <Route path={ROUTES.ADMIN.USERS} element={<AdminUsersPage />} />
                     <Route path={ROUTES.ADMIN.DEPARTMENTS} element={<PlaceholderPage title="Department Directory" description="University faculties, schools, and administrative units" icon={Icons.Building2} />} />
                     <Route path={ROUTES.ADMIN.BUILDINGS} element={<DigitalTwinPage />} />
-                    <Route path={ROUTES.ADMIN.RESOURCES} element={<BookingsPage />} />
+                    <Route path={ROUTES.ADMIN.RESOURCES} element={<AdminResourcesPage />} />
                     <Route path={ROUTES.ADMIN.BOOKINGS} element={<BookingsPage />} />
                     <Route path={ROUTES.ADMIN.COMPLAINTS} element={<ComplaintsPage />} />
                     <Route path={ROUTES.ADMIN.LIBRARY} element={<LibraryPage />} />

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { AlertTriangle, Plus, ShieldAlert, CheckCircle2, Clock, Image, Upload } from 'lucide-react';
+import { AlertTriangle, Plus, CheckCircle2, Clock, Upload, Trash2, CheckSquare } from 'lucide-react';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { Badge, Chip } from '../../components/ui/Badge';
@@ -8,9 +8,13 @@ import { Input, Textarea } from '../../components/ui/Input';
 import { Select } from '../../components/ui/Select';
 import { complaintService } from '../../services/complaints/complaintService';
 import { complaintMockData } from '../../mockData/complaintData';
+import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../components/feedback/Toast';
 
 export const ComplaintsPage = () => {
+  const { user, role } = useAuth();
+  const isAdmin = user?.role === 'admin' || role === 'admin';
+
   const [category, setCategory] = useState('All');
   const [status, setStatus] = useState('All');
   const [tickets, setTickets] = useState([]);
@@ -47,7 +51,7 @@ export const ComplaintsPage = () => {
         location,
         priority,
         description,
-        reportedBy: 'Alex Johnson',
+        reportedBy: user?.name || 'Campus Member',
       });
       addToast(`Ticket #${ticket.id} submitted to Campus Facilities!`, 'success');
       setIsModalOpen(false);
@@ -57,6 +61,24 @@ export const ComplaintsPage = () => {
     } catch (err) {
       addToast(err.message, 'error');
     }
+  };
+
+  const handleToggleResolve = (id) => {
+    setTickets((prev) =>
+      prev.map((t) => {
+        if (t.id === id) {
+          const nextStatus = t.status === 'Resolved' ? 'In Progress' : 'Resolved';
+          addToast(`Ticket #${id} status changed to ${nextStatus}.`, 'info');
+          return { ...t, status: nextStatus };
+        }
+        return t;
+      })
+    );
+  };
+
+  const handleDeleteTicket = (id) => {
+    setTickets((prev) => prev.filter((t) => t.id !== id));
+    addToast(`Ticket #${id} removed.`, 'success');
   };
 
   return (
@@ -105,6 +127,24 @@ export const ComplaintsPage = () => {
                 <span className={`px-2.5 py-0.5 rounded-full font-bold uppercase border ${ticket.status === 'Resolved' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 'bg-amber-500/10 text-amber-400 border-amber-500/20'}`}>
                   {ticket.status}
                 </span>
+                {isAdmin && (
+                  <div className="flex items-center gap-1.5 ml-2">
+                    <button
+                      onClick={() => handleToggleResolve(ticket.id)}
+                      className="p-1 rounded bg-white/5 border border-white/10 hover:bg-white/10 text-emerald-400"
+                      title="Toggle Resolve / Reopen"
+                    >
+                      <CheckSquare className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      onClick={() => handleDeleteTicket(ticket.id)}
+                      className="p-1 rounded bg-white/5 border border-white/10 hover:bg-rose-500/20 text-rose-400"
+                      title="Delete Ticket"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -135,11 +175,7 @@ export const ComplaintsPage = () => {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         title="Report Campus Issue or Maintenance Request"
-        footer={
-          <Button onClick={handleCreateTicket}>
-            Submit Ticket
-          </Button>
-        }
+        footer={<Button onClick={handleCreateTicket}>Submit Ticket</Button>}
       >
         <form className="space-y-4 text-xs">
           <Input
@@ -178,13 +214,6 @@ export const ComplaintsPage = () => {
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Describe the issue, symptoms, and urgency..."
           />
-
-          {/* Photo Attachment Placeholder */}
-          <div className="p-4 rounded-xl border border-dashed border-white/20 bg-gray-900/60 text-center text-xs text-gray-400 flex flex-col items-center justify-center gap-2">
-            <Upload className="w-5 h-5 text-gray-500" />
-            <span>Upload Photo / Evidence (Optional)</span>
-            <span className="text-[10px] text-gray-500">PNG, JPG up to 10MB</span>
-          </div>
         </form>
       </Modal>
     </div>

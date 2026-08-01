@@ -1,0 +1,327 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ==========================================
+// ENUMS
+// ==========================================
+
+enum Role {
+  STUDENT
+  FACULTY
+  VISITOR
+  ADMIN
+}
+
+enum ComplaintStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+enum VisitorPassStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  EXPIRED
+}
+
+enum BookingStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum AnnouncementPriority {
+  NORMAL
+  IMPORTANT
+  URGENT
+}
+
+enum BookStatus {
+  AVAILABLE
+  RESERVED
+  BORROWED
+}
+
+enum NotificationType {
+  INFO
+  SUCCESS
+  WARNING
+  ERROR
+  EMERGENCY
+}
+
+// ==========================================
+// MODELS
+// ==========================================
+
+model User {
+  id            String    @id @default(uuid()) @db.Uuid
+  name          String
+  email         String    @unique
+  password      String
+  role          Role      @default(STUDENT)
+  department    String?
+  avatar        String?
+  phone         String?
+  emailVerified Boolean   @default(false)
+  lastLogin     DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  // Profile Relations
+  studentProfile StudentProfile?
+  facultyProfile FacultyProfile?
+  visitorProfile VisitorProfile?
+
+  // Shared Campus Module Relations
+  notifications          Notification[]
+  complaints             Complaint[]      @relation("ComplaintAuthor")
+  assignedComplaints     Complaint[]      @relation("ComplaintAssignee")
+  bookings               Booking[]
+  aiConversations        AIConversation[]
+  createdEvents          Event[]
+  publishedAnnouncements Announcement[]
+  visitorPasses          VisitorPass[]
+  reportedLostFound      LostFoundItem[]
+
+  @@index([email])
+  @@index([role])
+}
+
+model StudentProfile {
+  id               String   @id @default(uuid()) @db.Uuid
+  userId           String   @unique @db.Uuid
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  enrollmentNumber String   @unique
+  program          String
+  semester         Int
+  attendance       Float    @default(0.0)
+  cgpa             Float    @default(0.0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([enrollmentNumber])
+}
+
+model FacultyProfile {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String   @unique @db.Uuid
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  employeeId  String   @unique
+  designation String
+  department  String
+  cabin       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([employeeId])
+}
+
+model VisitorProfile {
+  id           String   @id @default(uuid()) @db.Uuid
+  userId       String   @unique @db.Uuid
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization String?
+  purpose      String?
+  idProofType  String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Building {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @unique
+  shortCode   String   @unique
+  latitude    Float
+  longitude   Float
+  floors      Int
+  description String?
+  rooms       Room[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([name])
+}
+
+model Room {
+  id          String    @id @default(uuid()) @db.Uuid
+  buildingId  String    @db.Uuid
+  building    Building  @relation(fields: [buildingId], references: [id], onDelete: Cascade)
+  roomNumber  String
+  floor       Int
+  capacity    Int
+  roomType    String
+  isAvailable Boolean   @default(true)
+  bookings    Booking[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([buildingId])
+  @@index([roomNumber])
+}
+
+model Event {
+  id          String   @id @default(uuid()) @db.Uuid
+  title       String
+  description String
+  venue       String
+  startTime   DateTime
+  endTime     DateTime
+  capacity    Int
+  createdById String   @db.Uuid
+  createdBy   User     @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([createdById])
+  @@index([startTime])
+}
+
+model Announcement {
+  id            String               @id @default(uuid()) @db.Uuid
+  title         String
+  description   String
+  priority      AnnouncementPriority @default(NORMAL)
+  department    String
+  publishedById String               @db.Uuid
+  publishedBy   User                 @relation(fields: [publishedById], references: [id], onDelete: Cascade)
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+
+  @@index([priority])
+  @@index([department])
+  @@index([publishedById])
+}
+
+model Book {
+  id              String     @id @default(uuid()) @db.Uuid
+  title           String
+  author          String
+  isbn            String     @unique
+  category        String
+  shelf           String
+  floor           Int
+  totalCopies     Int        @default(1)
+  availableCopies Int        @default(1)
+  status          BookStatus @default(AVAILABLE)
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  @@index([isbn])
+  @@index([category])
+}
+
+model Booking {
+  id        String        @id @default(uuid()) @db.Uuid
+  userId    String        @db.Uuid
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  roomId    String        @db.Uuid
+  room      Room          @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  date      DateTime
+  timeSlot  String
+  purpose   String
+  status    BookingStatus @default(PENDING)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@index([userId])
+  @@index([roomId])
+  @@index([status])
+}
+
+model Complaint {
+  id           String          @id @default(uuid()) @db.Uuid
+  userId       String          @db.Uuid
+  user         User            @relation("ComplaintAuthor", fields: [userId], references: [id], onDelete: Cascade)
+  title        String
+  description  String
+  category     String
+  status       ComplaintStatus @default(OPEN)
+  assignedToId String?         @db.Uuid
+  assignedTo   User?           @relation("ComplaintAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  @@index([userId])
+  @@index([status])
+  @@index([assignedToId])
+}
+
+model VisitorPass {
+  id        String            @id @default(uuid()) @db.Uuid
+  visitorId String            @db.Uuid
+  visitor   User              @relation(fields: [visitorId], references: [id], onDelete: Cascade)
+  purpose   String
+  visitDate DateTime
+  hostName  String
+  status    VisitorPassStatus @default(PENDING)
+  qrCode    String?
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+
+  @@index([visitorId])
+  @@index([status])
+}
+
+model Notification {
+  id          String           @id @default(uuid()) @db.Uuid
+  recipientId String           @db.Uuid
+  recipient   User             @relation(fields: [recipientId], references: [id], onDelete: Cascade)
+  title       String
+  message     String
+  type        NotificationType @default(INFO)
+  read        Boolean          @default(false)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@index([recipientId])
+  @@index([read])
+}
+
+model Bus {
+  id               String   @id @default(uuid()) @db.Uuid
+  routeNumber      String   @unique
+  currentLatitude  Float
+  currentLongitude Float
+  status           String   @default("ACTIVE")
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([routeNumber])
+}
+
+model LostFoundItem {
+  id           String   @id @default(uuid()) @db.Uuid
+  title        String
+  category     String
+  description  String
+  status       String   @default("OPEN")
+  reportedById String   @db.Uuid
+  reportedBy   User     @relation(fields: [reportedById], references: [id], onDelete: Cascade)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([reportedById])
+  @@index([category])
+  @@index([status])
+}
+
+model AIConversation {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  message   String
+  response  String
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}

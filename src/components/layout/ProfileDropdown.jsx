@@ -28,7 +28,7 @@ export const ProfileDropdown = () => {
     navigate(ROUTES.PUBLIC.LOGIN);
   };
 
-  const isAdmin = user?.role === ROLES.ADMIN || role === ROLES.ADMIN;
+  const isAdmin = user?.role === ROLES.ADMIN || role === ROLES.ADMIN || user?.originalRole === ROLES.ADMIN;
 
   return (
     <div className="relative" ref={dropdownRef}>
@@ -37,9 +37,9 @@ export const ProfileDropdown = () => {
         onClick={() => setIsOpen(!isOpen)}
         className="flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-gray-900/80 border border-white/10 hover:border-white/20 transition-all focus:outline-none"
       >
-        <Avatar name={user?.name || 'Alex Johnson'} size="sm" status="online" />
+        <Avatar name={user?.name || 'Sophia Martinez'} size="sm" status="online" />
         <div className="hidden sm:flex flex-col text-left">
-          <span className="text-xs font-bold text-gray-100 leading-tight">{user?.name || 'Alex Johnson'}</span>
+          <span className="text-xs font-bold text-gray-100 leading-tight">{user?.name || 'Sophia Martinez'}</span>
           <span className="text-[10px] text-gray-400 capitalize">{role}</span>
         </div>
         <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase ${theme.badgeBg}`}>
@@ -53,8 +53,8 @@ export const ProfileDropdown = () => {
         <div className="absolute right-0 mt-2 w-64 bg-gray-900/95 border border-white/15 rounded-3xl shadow-2xl p-2 z-50 backdrop-blur-2xl animate-in fade-in zoom-in-95 divide-y divide-white/10">
           {/* User Info Header */}
           <div className="p-3">
-            <p className="text-xs font-bold text-gray-100">{user?.name || 'Alex Johnson'}</p>
-            <p className="text-[11px] text-gray-400">{user?.email || 'alex.johnson@bifrost.edu'}</p>
+            <p className="text-xs font-bold text-gray-100">{user?.name || 'Sophia Martinez'}</p>
+            <p className="text-[11px] text-gray-400">{user?.email || 'admin@bifrost.edu'}</p>
           </div>
 
           {/* Quick Links */}

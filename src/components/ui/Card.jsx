@@ -1,12 +1,13 @@
 import React from 'react';
-import { useTheme } from '../../context/ThemeContext';
 
 export const Card = ({ children, className = '', hover = false, onClick, ...props }) => {
   return (
     <div
       onClick={onClick}
-      className={`glass-card rounded-2xl p-5 border border-white/10 ${
-        hover ? 'glass-card-hover cursor-pointer' : ''
+      className={`glass-card rounded-2xl p-5 border border-white/10 transition-all duration-200 ${
+        hover || onClick
+          ? 'hover:border-white/25 hover:shadow-2xl hover:-translate-y-0.5 cursor-pointer'
+          : ''
       } ${className}`}
       {...props}
     >
@@ -17,9 +18,9 @@ export const Card = ({ children, className = '', hover = false, onClick, ...prop
 
 export const GlassCard = Card;
 
-export const StatCard = ({ title, value, change, trend = 'up', icon: Icon, iconBg = 'bg-blue-500/10 text-blue-400 border-blue-500/20', subtitle, className = '' }) => {
+export const StatCard = ({ title, value, change, trend = 'up', icon: Icon, iconBg = 'bg-purple-500/10 text-purple-400 border-purple-500/20', subtitle, className = '' }) => {
   return (
-    <Card className={`relative overflow-hidden ${className}`}>
+    <Card className={`relative overflow-hidden hover:border-white/20 transition-all ${className}`}>
       <div className="flex items-center justify-between mb-3">
         <span className="text-xs font-medium text-gray-400 uppercase tracking-wider">{title}</span>
         {Icon && (

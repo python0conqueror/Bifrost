@@ -13,7 +13,14 @@ export const CanteenPage = () => {
   const [category, setCategory] = useState('All');
   const [search, setSearch] = useState('');
   const [items, setItems] = useState([]);
-  const [cart, setCart] = useState([]);
+  const [cart, setCart] = useState(() => {
+    try {
+      const saved = localStorage.getItem('bifrost_canteen_cart');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isPaymentOpen, setIsPaymentOpen] = useState(false);
   const [activeReceipt, setActiveReceipt] = useState(null);
@@ -23,6 +30,10 @@ export const CanteenPage = () => {
   useEffect(() => {
     canteenService.getMenu(category, search).then(setItems);
   }, [category, search]);
+
+  useEffect(() => {
+    localStorage.setItem('bifrost_canteen_cart', JSON.stringify(cart));
+  }, [cart]);
 
   const addToCart = (item) => {
     setCart((prev) => {
@@ -77,6 +88,7 @@ export const CanteenPage = () => {
     };
     setActiveReceipt(receipt);
     setCart([]);
+    localStorage.removeItem('bifrost_canteen_cart');
     setIsPaymentOpen(false);
     addToast(`Payment successful! Order #${receipt.orderId} placed.`, 'success');
   };

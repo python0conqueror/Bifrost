@@ -1,0 +1,42 @@
+import { Router } from 'express';
+import healthRoutes from './health.routes.js';
+import authRoutes from './auth.routes.js';
+import usersRoutes from './users.routes.js';
+import studentsRoutes from './students.routes.js';
+import facultyRoutes from './faculty.routes.js';
+import visitorsRoutes from './visitors.routes.js';
+import adminRoutes from './admin.routes.js';
+import eventsRoutes from './events.routes.js';
+import announcementsRoutes from './announcements.routes.js';
+import libraryRoutes from './library.routes.js';
+import bookingsRoutes from './bookings.routes.js';
+import complaintsRoutes from './complaints.routes.js';
+import visitorPassRoutes from './visitorPass.routes.js';
+import notificationsRoutes from './notifications.routes.js';
+import buildingsRoutes from './buildings.routes.js';
+import roomsRoutes from './rooms.routes.js';
+import busRoutes from './bus.routes.js';
+import aiRoutes from './ai.routes.js';
+
+const router = Router();
+
+router.use('/health', healthRoutes);
+router.use('/auth', authRoutes);
+router.use('/users', usersRoutes);
+router.use('/students', studentsRoutes);
+router.use('/faculty', facultyRoutes);
+router.use('/visitors', visitorsRoutes);
+router.use('/admin', adminRoutes);
+router.use('/events', eventsRoutes);
+router.use('/announcements', announcementsRoutes);
+router.use('/library', libraryRoutes);
+router.use('/bookings', bookingsRoutes);
+router.use('/complaints', complaintsRoutes);
+router.use('/visitor-pass', visitorPassRoutes);
+router.use('/notifications', notificationsRoutes);
+router.use('/buildings', buildingsRoutes);
+router.use('/rooms', roomsRoutes);
+router.use('/bus', busRoutes);
+router.use('/ai', aiRoutes);
+
+export default router;
