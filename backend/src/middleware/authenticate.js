@@ -1,22 +1,26 @@
-import { asyncHandler } from '../utils/asyncHandler.js';
+import jwt from 'jsonwebtoken';
+import { ENV } from '../config/env.js';
 import { ApiError } from '../utils/ApiError.js';
+import { asyncHandler } from '../utils/asyncHandler.js';
 
 export const authenticate = asyncHandler(async (req, res, next) => {
-  // Placeholder authentication skeleton
   const authHeader = req.headers.authorization;
-  const token = req.cookies?.token || (authHeader && authHeader.startsWith('Bearer ') ? authHeader.split(' ')[1] : null);
+  const tokenFromHeader = authHeader && authHeader.startsWith('Bearer ') ? authHeader.split(' ')[1] : null;
+  const tokenFromCookie = req.cookies?.accessToken;
+  const token = tokenFromHeader || tokenFromCookie;
 
   if (!token) {
-    // Pass through or error out based on request requirement
-    req.user = null;
-    return next();
+    return next(new ApiError(401, 'Authentication required: Missing Access Token'));
   }
 
-  // Placeholder user payload until auth service is connected
-  req.user = {
-    id: 'placeholder-user-id',
-    role: 'student',
-  };
-
-  next();
+  try {
+    const decoded = jwt.verify(token, ENV.JWT_SECRET);
+    req.user = decoded;
+    next();
+  } catch (error) {
+    if (error.name === 'TokenExpiredError') {
+      return next(new ApiError(401, 'Access Token has expired. Please refresh your session.'));
+    }
+    return next(new ApiError(401, 'Invalid Access Token signature.'));
+  }
 });
